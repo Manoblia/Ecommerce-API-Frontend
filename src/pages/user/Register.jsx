@@ -1,49 +1,69 @@
 import { useState } from "react";
 
 function Register() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [form, setForm] = useState({
+    name: "",
+    lastName: "",
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert(`Usuario registrado: ${name}`);
+    alert(`Cuenta creada para: ${form.name} ${form.lastName}`);
   };
 
   return (
-    <div style={{ maxWidth: "400px" }}>
-      <h1>Registro</h1>
+    <section className="checkout-page">
+      <h1>Crear Cuenta</h1>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="checkout-form">
         <input
           type="text"
+          name="name"
           placeholder="Nombre"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          style={{ width: "100%", padding: "12px", marginBottom: "10px" }}
+          value={form.name}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          type="text"
+          name="lastName"
+          placeholder="Apellido"
+          value={form.lastName}
+          onChange={handleChange}
+          required
         />
 
         <input
           type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={{ width: "100%", padding: "12px", marginBottom: "10px" }}
+          name="email"
+          placeholder="Correo electrónico"
+          value={form.email}
+          onChange={handleChange}
+          required
         />
 
-        <button
-          type="submit"
-          style={{
-            width: "100%",
-            padding: "12px",
-            background: "black",
-            color: "white",
-            border: "none",
-          }}
-        >
-          Registrarse
-        </button>
+        <input
+          type="password"
+          name="password"
+          placeholder="Contraseña"
+          value={form.password}
+          onChange={handleChange}
+          required
+        />
+
+        <button type="submit">Crear cuenta</button>
       </form>
-    </div>
+    </section>
   );
 }
 

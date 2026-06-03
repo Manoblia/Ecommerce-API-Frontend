@@ -1,44 +1,74 @@
 import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { products } from "../../data/products";
 
 function ProductDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+
   const [selectedSize, setSelectedSize] = useState(null);
+  const [message, setMessage] = useState("");
 
-  const product = products.find(
-    (p) => p.id === Number(id)
-  );
+  const product = products.find((p) => p.id === Number(id));
 
-  if (!product) {
-    return <h2>Producto no encontrado</h2>;
-  }
+  if (!product) return <h2>Producto no encontrado</h2>;
 
   const sizes = [39, 40, 41, 42];
+
+  const addToCart = () => {
+    if (!selectedSize) {
+      setMessage("Seleccioná un talle antes de agregar al carrito.");
+      return;
+    }
+
+    const currentCart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    const productInCart = currentCart.find(
+      (item) => item.id === product.id && item.size === selectedSize
+    );
+
+    let updatedCart;
+
+    if (productInCart) {
+      updatedCart = currentCart.map((item) =>
+        item.id === product.id && item.size === selectedSize
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      );
+    } else {
+      updatedCart = [
+        ...currentCart,
+        {
+          id: product.id,
+          name: product.name,
+          brand: product.brand,
+          price: product.price,
+          image: product.image,
+          size: selectedSize,
+          quantity: 1,
+        },
+      ];
+    }
+
+    localStorage.setItem("cart", JSON.stringify(updatedCart));
+
+    navigate("/cart");
+  };
 
   return (
     <section className="product-detail">
       <div className="product-detail-image">
-        <img
-          src={product.image}
-          alt={product.name}
-        />
+        <img src={product.image} alt={product.name} />
       </div>
 
       <div className="product-detail-info">
-        <p className="product-brand">
-          {product.brand}
-        </p>
+        <p className="product-brand">{product.brand}</p>
 
         <h1>{product.name}</h1>
 
-        <h2>
-          ${product.price.toLocaleString()}
-        </h2>
+        <h2>ARS {product.price.toLocaleString("es-AR")}</h2>
 
-        <p className="detail-description">
-          {product.description}
-        </p>
+        <p className="detail-description">{product.description}</p>
 
         <div className="sizes">
           <p>Seleccionar talle</p>
@@ -47,18 +77,10 @@ function ProductDetail() {
             {sizes.map((size) => (
               <button
                 key={size}
-                onClick={() =>
-                  setSelectedSize(size)
-                }
+                onClick={() => setSelectedSize(size)}
                 style={{
-                  background:
-                    selectedSize === size
-                      ? "#000"
-                      : "#fff",
-                  color:
-                    selectedSize === size
-                      ? "#fff"
-                      : "#111",
+                  background: selectedSize === size ? "#000" : "#fff",
+                  color: selectedSize === size ? "#fff" : "#111",
                 }}
               >
                 {size}
@@ -67,17 +89,13 @@ function ProductDetail() {
           </div>
         </div>
 
-        <Link
-          to="/cart"
-          className="detail-button"
-        >
+        <button onClick={addToCart} className="detail-button">
           Añadir al carrito
-        </Link>
+        </button>
 
-        <Link
-          to="/products"
-          className="back-link"
-        >
+        {message && <p style={{ marginBottom: "20px" }}>{message}</p>}
+
+        <Link to="/products" className="back-link">
           Volver a productos
         </Link>
       </div>

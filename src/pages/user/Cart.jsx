@@ -1,75 +1,121 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { products } from "../../data/products";
 
 function Cart() {
-  const [quantity, setQuantity] = useState(1);
-  const [removed, setRemoved] = useState(false);
+  const [cart, setCart] = useState(() => {
+    return JSON.parse(localStorage.getItem("cart")) || [];
+  });
 
-  const product = products[0];
+  const updateCart = (newCart) => {
+    setCart(newCart);
+    localStorage.setItem("cart", JSON.stringify(newCart));
+  };
 
-  if (removed) {
+  const increment = (id, size) => {
+    const updatedCart = cart.map((item) =>
+      item.id === id && item.size === size
+        ? { ...item, quantity: item.quantity + 1 }
+        : item
+    );
+
+    updateCart(updatedCart);
+  };
+
+  const decrement = (id, size) => {
+    const updatedCart = cart
+      .map((item) =>
+        item.id === id && item.size === size
+          ? { ...item, quantity: item.quantity - 1 }
+          : item
+      )
+      .filter((item) => item.quantity > 0);
+
+    updateCart(updatedCart);
+  };
+
+  const removeItem = (id, size) => {
+    const updatedCart = cart.filter(
+      (item) => !(item.id === id && item.size === size)
+    );
+
+    updateCart(updatedCart);
+  };
+
+  const clearCart = () => {
+    localStorage.removeItem("cart");
+    setCart([]);
+  };
+
+  const subtotal = cart.reduce(
+    (acc, item) => acc + item.price * item.quantity,
+    0
+  );
+
+  const shipping = cart.length > 0 ? 12000 : 0;
+  const total = subtotal + shipping;
+
+  if (cart.length === 0) {
     return (
       <section className="cart-page">
         <h1>Tu Bolsa</h1>
 
-        <div
-          style={{
-            background: "#fff",
-            padding: "40px",
-            border: "1px solid #ddd",
-          }}
-        >
-          <h2>Tu carrito está vacío</h2>
+        <div className="success-box">
+          <p>Tu carrito está vacío.</p>
+
+          <Link to="/products" className="detail-button">
+            Ver productos
+          </Link>
         </div>
       </section>
     );
   }
-
-  const increment = () => {
-    setQuantity(quantity + 1);
-  };
-
-  const decrement = () => {
-    if (quantity > 1) {
-      setQuantity(quantity - 1);
-    }
-  };
-
-  const subtotal = product.price * quantity;
-  const shipping = 12000;
-  const total = subtotal + shipping;
 
   return (
     <section className="cart-page">
       <h1>Tu Bolsa</h1>
 
       <div className="cart-layout">
-        <div className="cart-item">
-          <img src={product.image} alt={product.name} />
+        <div>
+          {cart.map((item) => (
+            <div className="cart-item" key={`${item.id}-${item.size}`}>
+              <img src={item.image} alt={item.name} />
 
-          <div className="cart-item-info">
-            <p className="product-brand">
-              {product.brand}
-            </p>
+              <div className="cart-item-info">
+                <p className="product-brand">{item.brand}</p>
+                <h2>{item.name}</h2>
+                <p>Talle: AR {item.size}</p>
 
-            <h2>{product.name}</h2>
+                <div className="cart-quantity">
+                  <button onClick={() => decrement(item.id, item.size)}>
+                    -
+                  </button>
 
-            <p>Talle: AR 42</p>
-            <p>Color: Blanco</p>
+                  <span>{item.quantity}</span>
 
-            <div className="cart-quantity">
-              <button onClick={decrement}>-</button>
+                  <button onClick={() => increment(item.id, item.size)}>
+                    +
+                  </button>
+                </div>
 
-              <span>{quantity}</span>
+                <button
+                  onClick={() => removeItem(item.id, item.size)}
+                  style={{
+                    marginTop: "15px",
+                    background: "transparent",
+                    border: "none",
+                    textDecoration: "underline",
+                    cursor: "pointer",
+                  }}
+                >
+                  Eliminar producto
+                </button>
+              </div>
 
-              <button onClick={increment}>+</button>
+              <strong>
+                ARS {(item.price * item.quantity).toLocaleString("es-AR")}
+              </strong>
             </div>
-          </div>
-
-          <strong>
-            ARS {subtotal.toLocaleString("es-AR")}
-          </strong>
+          ))}
         </div>
 
         <aside className="cart-summary">
@@ -77,36 +123,27 @@ function Cart() {
 
           <div>
             <span>Subtotal</span>
-            <strong>
-              ARS {subtotal.toLocaleString("es-AR")}
-            </strong>
+            <strong>ARS {subtotal.toLocaleString("es-AR")}</strong>
           </div>
 
           <div>
             <span>Envío</span>
-            <strong>
-              ARS {shipping.toLocaleString("es-AR")}
-            </strong>
+            <strong>ARS {shipping.toLocaleString("es-AR")}</strong>
           </div>
 
           <hr />
 
           <div>
             <span>Total</span>
-            <strong>
-              ARS {total.toLocaleString("es-AR")}
-            </strong>
+            <strong>ARS {total.toLocaleString("es-AR")}</strong>
           </div>
 
-          <Link
-            to="/checkout"
-            className="detail-button"
-          >
+          <Link to="/checkout" className="detail-button">
             Finalizar compra
           </Link>
 
           <button
-            onClick={() => setRemoved(true)}
+            onClick={clearCart}
             style={{
               width: "100%",
               padding: "18px",

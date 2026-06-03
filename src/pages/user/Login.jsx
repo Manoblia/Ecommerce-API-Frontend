@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -7,9 +8,7 @@ function Login() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    alert(
-      `Email: ${email}\nPassword: ${password}`
-    );
+    alert(`Email: ${email}\nPassword: ${password}`);
   };
 
   return (
@@ -22,9 +21,7 @@ function Login() {
             type="email"
             placeholder="Correo electrónico"
             value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
+            onChange={(e) => setEmail(e.target.value)}
             style={{
               width: "100%",
               padding: "12px",
@@ -37,9 +34,7 @@ function Login() {
             type="password"
             placeholder="Contraseña"
             value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
+            onChange={(e) => setPassword(e.target.value)}
             style={{
               width: "100%",
               padding: "12px",
@@ -56,10 +51,24 @@ function Login() {
             background: "black",
             color: "white",
             border: "none",
+            cursor: "pointer",
           }}
         >
           Ingresar
         </button>
+
+        <p style={{ marginTop: "20px", textAlign: "center" }}>
+          ¿No tenés cuenta?{" "}
+          <Link
+            to="/register"
+            style={{
+              textDecoration: "underline",
+              fontWeight: "bold",
+            }}
+          >
+            Registrate aquí
+          </Link>
+        </p>
       </form>
     </div>
   );

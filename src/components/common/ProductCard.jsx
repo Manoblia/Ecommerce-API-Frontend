@@ -14,10 +14,12 @@ function ProductCard({ product }) {
       const updatedFavorites = favorites.filter(
         (item) => item.id !== product.id
       );
+
       localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
       setIsFavorite(false);
     } else {
       const updatedFavorites = [...favorites, product];
+
       localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
       setIsFavorite(true);
     }
@@ -27,18 +29,9 @@ function ProductCard({ product }) {
     <article className="product-card" style={{ position: "relative" }}>
       <button
         onClick={toggleFavorite}
+        className="favorite-button"
         style={{
-          position: "absolute",
-          top: "12px",
-          right: "12px",
-          width: "38px",
-          height: "38px",
-          background: "#fff",
-          color: "#111",
-          border: "1px solid #ccc",
-          fontSize: "22px",
-          cursor: "pointer",
-          zIndex: 10,
+          color: isFavorite ? "#d60000" : "#111",
         }}
       >
         {isFavorite ? "♥" : "♡"}
@@ -48,6 +41,7 @@ function ProductCard({ product }) {
 
       <div className="product-info">
         <p className="product-brand">{product.brand}</p>
+
         <h3>{product.name}</h3>
 
         <p className="product-price">

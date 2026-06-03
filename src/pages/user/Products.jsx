@@ -55,7 +55,7 @@ function Products() {
       </div>
 
       <p style={{ marginBottom: "20px" }}>
-        Filtro seleccionado: <strong>{brand}</strong>
+        Mostrando <strong>{filteredProducts.length}</strong> producto(s)
       </p>
 
       <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
