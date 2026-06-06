@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+
+  const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -14,9 +16,16 @@ function Login() {
       return;
     }
 
-    setError("");
+    const userData = {
+      email,
+      logged: true,
+    };
 
-    alert(`Email: ${email}\nPassword: ${password}`);
+    localStorage.setItem("user", JSON.stringify(userData));
+
+    window.dispatchEvent(new Event("userUpdated"));
+
+    navigate("/profile");
   };
 
   return (
@@ -30,10 +39,7 @@ function Login() {
             placeholder="Correo electrónico"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "12px",
-            }}
+            style={{ width: "100%", padding: "12px" }}
           />
         </div>
 
@@ -43,21 +49,12 @@ function Login() {
             placeholder="Contraseña"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "12px",
-            }}
+            style={{ width: "100%", padding: "12px" }}
           />
         </div>
 
         {error && (
-          <p
-            style={{
-              color: "#d60000",
-              marginTop: "12px",
-              fontSize: "14px",
-            }}
-          >
+          <p style={{ color: "#d60000", marginTop: "12px", fontSize: "14px" }}>
             {error}
           </p>
         )}
@@ -79,13 +76,7 @@ function Login() {
 
         <p style={{ marginTop: "20px", textAlign: "center" }}>
           ¿No tenés cuenta?{" "}
-          <Link
-            to="/register"
-            style={{
-              textDecoration: "underline",
-              fontWeight: "bold",
-            }}
-          >
+          <Link to="/register" style={{ textDecoration: "underline", fontWeight: "bold" }}>
             Registrate aquí
           </Link>
         </p>
