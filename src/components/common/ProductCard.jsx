@@ -7,6 +7,11 @@ function ProductCard({ product }) {
     return favorites.some((item) => item.id === product.id);
   });
 
+  const hasDiscount = product.discount;
+  const finalPrice = hasDiscount
+    ? product.price - (product.price * product.discount) / 100
+    : product.price;
+
   const toggleFavorite = () => {
     const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 
@@ -14,12 +19,10 @@ function ProductCard({ product }) {
       const updatedFavorites = favorites.filter(
         (item) => item.id !== product.id
       );
-
       localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
       setIsFavorite(false);
     } else {
       const updatedFavorites = [...favorites, product];
-
       localStorage.setItem("favorites", JSON.stringify(updatedFavorites));
       setIsFavorite(true);
     }
@@ -27,6 +30,10 @@ function ProductCard({ product }) {
 
   return (
     <article className="product-card" style={{ position: "relative" }}>
+      {hasDiscount && (
+        <span className="discount-badge">{product.discount}% OFF</span>
+      )}
+
       <button
         onClick={toggleFavorite}
         className="favorite-button"
@@ -44,9 +51,20 @@ function ProductCard({ product }) {
 
         <h3>{product.name}</h3>
 
-        <p className="product-price">
-          ARS {product.price.toLocaleString("es-AR")}
-        </p>
+        {hasDiscount ? (
+          <>
+            <p className="old-price">
+              ARS {product.price.toLocaleString("es-AR")}
+            </p>
+            <p className="product-price">
+              ARS {finalPrice.toLocaleString("es-AR")}
+            </p>
+          </>
+        ) : (
+          <p className="product-price">
+            ARS {product.price.toLocaleString("es-AR")}
+          </p>
+        )}
 
         <Link to={`/product/${product.id}`} className="product-button">
           Ver detalle

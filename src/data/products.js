@@ -4,6 +4,7 @@ export const products = [
     name: "Nike Air Force 01 Low",
     brand: "Nike",
     price: 250000,
+    discount: 20,
     image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600",
     description: "Zapatilla urbana premium de diseño minimalista.",
   },

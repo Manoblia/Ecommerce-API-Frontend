@@ -17,7 +17,10 @@ function Home() {
       >
         <div className="home-hero-content">
           <h1>ARCHIVO 01: EL FUTURO DEL STREETWEAR</h1>
-          <p>Edición exclusiva de zapatillas urbanas premium.</p>
+
+          <p>
+            Edición exclusiva de zapatillas urbanas premium.
+          </p>
 
           <Link to="/products" className="hero-button">
             COMPRAR COLECCIÓN
@@ -46,11 +49,22 @@ function Home() {
       </section>
 
       <section style={{ padding: "40px" }}>
-        <h2 style={{ marginBottom: "20px" }}>Productos Destacados</h2>
+        <h2 style={{ marginBottom: "20px" }}>
+          Productos Destacados
+        </h2>
 
-        <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "20px",
+            flexWrap: "wrap",
+          }}
+        >
           {products.slice(0, 4).map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard
+              key={product.id}
+              product={product}
+            />
           ))}
         </div>
       </section>

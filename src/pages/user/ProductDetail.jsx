@@ -15,6 +15,11 @@ function ProductDetail() {
 
   const sizes = [39, 40, 41, 42];
 
+  const hasDiscount = product.discount;
+  const finalPrice = hasDiscount
+    ? product.price - (product.price * product.discount) / 100
+    : product.price;
+
   const addToCart = () => {
     if (!selectedSize) {
       setMessage("Seleccioná un talle antes de agregar al carrito.");
@@ -42,7 +47,9 @@ function ProductDetail() {
           id: product.id,
           name: product.name,
           brand: product.brand,
-          price: product.price,
+          price: finalPrice,
+          originalPrice: product.price,
+          discount: product.discount,
           image: product.image,
           size: selectedSize,
           quantity: 1,
@@ -66,7 +73,21 @@ function ProductDetail() {
 
         <h1>{product.name}</h1>
 
-        <h2>ARS {product.price.toLocaleString("es-AR")}</h2>
+        {hasDiscount ? (
+          <>
+            <p className="old-price">
+              ARS {product.price.toLocaleString("es-AR")}
+            </p>
+
+            <h2>
+              ARS {finalPrice.toLocaleString("es-AR")}
+            </h2>
+          </>
+        ) : (
+          <h2>
+            ARS {product.price.toLocaleString("es-AR")}
+          </h2>
+        )}
 
         <p className="detail-description">{product.description}</p>
 

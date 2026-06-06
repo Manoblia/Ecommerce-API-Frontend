@@ -4,9 +4,17 @@ import { Link } from "react-router-dom";
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!email.trim() || !password.trim()) {
+      setError("Debés completar todos los campos.");
+      return;
+    }
+
+    setError("");
 
     alert(`Email: ${email}\nPassword: ${password}`);
   };
@@ -41,6 +49,18 @@ function Login() {
             }}
           />
         </div>
+
+        {error && (
+          <p
+            style={{
+              color: "#d60000",
+              marginTop: "12px",
+              fontSize: "14px",
+            }}
+          >
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
